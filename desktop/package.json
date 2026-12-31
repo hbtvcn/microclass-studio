@@ -1,0 +1,62 @@
+{
+  "name": "microclass-studio",
+  "productName": "微课工坊",
+  "version": "1.5.8",
+  "description": "老师微课堂：上传视频自动去停顿、课件与头像同步合成微课",
+  "main": "main.js",
+  "author": "MicroClass Studio",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win --x64"
+  },
+  "build": {
+    "appId": "com.microclass.studio",
+    "productName": "微课工坊",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "app/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "app/icons/icon-512.png",
+      "signAndEditExecutable": false
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "dir",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "category": "Education",
+      "icon": "app/icons/icon-512.png",
+      "maintainer": "MicroClass Studio",
+      "description": "老师微课堂自动合成软件",
+      "executableName": "microclass-studio"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "微课工坊"
+    },
+    "compression": "normal"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  }
+}

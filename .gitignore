@@ -1,0 +1,26 @@
+# 依赖与构建产物
+node_modules/
+dist/
+dist-apps/
+build/
+.gradle/
+*.iml
+.idea/
+local.properties
+packaging/android/android/app/build/
+*.apk
+*.exe
+*.deb
+*.tar.gz
+*.zip
+
+# 运行时与测试数据
+server/data/
+tools/desktop-lab/data/
+*.log
+last_crash.txt
+.DS_Store
+Thumbs.db
+
+# 第三方大体积二进制（构建时自动下载，见 android/android/app/libs/README.md）
+android/android/app/libs/*.aar

@@ -1,0 +1,11 @@
+微课工坊在线升级包 v1.5.8（2026-12-31）
+
+文件 SHA256 前 16 位：
+  version.json  e67067f811261b8d
+  index.html  4ca79cd9aaadb201
+  assets/style.css  2e249b032dcd20bc
+  assets/app.js  122f93c601d44223
+  assets/boot.js  bf35abcd137064e8
+
+把本目录整体放到静态服务器（或 server/synth.js 的 /ota/ 路径）下，
+APP「在线升级 → 升级地址」填 .../version.json 即可。

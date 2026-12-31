@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>微课工坊 · 电脑端测试台</title>
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--line:#e3e8f0;--txt:#1c2536;--sub:#66748c;--pri:#2563eb;--ok:#16a34a;--warn:#d97706}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:20px}
+header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+h1{font-size:20px;margin:0}h1 span{color:var(--pri)}.badge{background:#e8f0fe;color:var(--pri);padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.card h2{font-size:15px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+.card h2 i{width:4px;height:16px;background:var(--pri);border-radius:2px;display:inline-block}
+.drop{border:2px dashed #c6d2e6;border-radius:10px;padding:18px;text-align:center;cursor:pointer;transition:.15s}
+.drop:hover,.drop.over{border-color:var(--pri);background:#f0f6ff}.drop strong{color:var(--pri)}
+.meta{margin-top:10px;font-size:12px;color:var(--sub);min-height:20px}
+.meta .tag{display:inline-block;padding:1px 7px;border-radius:5px;margin-right:6px;font-weight:600}
+.tag.ok{background:#e6f7ee;color:var(--ok)}.tag.hevc{background:#fef3e2;color:var(--warn)}
+label{display:block;font-size:12px;color:var(--sub);margin:8px 0 3px}
+input[type=text],input[type=number],select{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:7px;font:inherit;background:#fff;color:var(--txt)}
+input[type=range]{width:100%;accent-color:var(--pri)}
+.row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.chk{display:flex;align-items:center;gap:7px;margin:10px 0;font-size:13px;color:var(--txt);cursor:pointer}
+.chk input{width:16px;height:16px;accent-color:var(--pri)}
+.btn{border:none;border-radius:8px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer}
+.btn.pri{background:var(--pri);color:#fff}.btn.pri:hover{background:#1d4ed8}.btn.sec{background:#eef2f9;color:var(--txt)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.prev-box{background:#101827;border-radius:10px;min-height:260px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.prev-box img,.prev-box video{max-width:100%;max-height:420px;display:block}
+.bar{height:8px;background:#e8edf5;border-radius:6px;overflow:hidden;margin:8px 0}
+.bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,#2563eb,#38bdf8);transition:width .2s}
+.note{font-size:12px;color:var(--sub);margin-top:8px}
+.ok{color:var(--ok)}.err{color:#dc2626}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.video-wrap{margin-top:12px}
+a.dl{display:inline-block;background:var(--ok);color:#fff;text-decoration:none;padding:8px 14px;border-radius:8px;font-weight:600;font-size:13px}
+details summary{cursor:pointer;font-size:13px;color:var(--pri);font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>微课工坊 · <span>电脑端测试台</span></h1>
+  <span class="badge">本机 ffmpeg 直出 · 与安卓 APK 同一套合成命令</span>
+</header>
+<div class="card" style="padding:12px 16px">
+  <div class="note" style="margin:0">
+    这台电脑是 ARM64 + UOS，装不了标准安卓模拟器，但系统 ffmpeg 能直接解 HEVC、带全套抠图/字幕/响度滤镜。
+    这里跑的就是 APK 里 <code>ComposeEngine.java</code> 的同一套命令：<strong>上传素材 → 看合成预览 → 调参 → 出片</strong>，所见即所得，不用再反复传手机。
+  </div>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h2><i></i>1 · 上传课件视频</h2>
+    <div class="drop" id="drop-slide"><strong>点击选择</strong> 或拖入课件录屏（支持 HEVC / H.264 / MOV / MP4）<input type="file" id="file-slide" accept="video/*" hidden/></div>
+    <div class="meta" id="meta-slide">未上传</div>
+  </div>
+  <div class="card">
+    <h2><i></i>2 · 上传老师绿幕视频</h2>
+    <div class="drop" id="drop-teacher"><strong>点击选择</strong> 或拖入老师绿幕视频（含讲解声音）<input type="file" id="file-teacher" accept="video/*" hidden/></div>
+    <div class="meta" id="meta-teacher">未上传</div>
+  </div>
+</div>
+
+<div class="card">
+  <h2><i></i>3 · 合成参数（与手机版默认值一致）</h2>
+  <div class="row">
+    <div><label>输出宽</label><input type="number" id="width" value="1280" step="2"/></div>
+    <div><label>输出高</label><input type="number" id="height" value="720" step="2"/></div>
+    <div><label>画质档位</label><select id="quality"><option value="standard">标准 (veryfast·CRF20)</option><option value="high">高清 (fast·CRF17)</option><option value="ultra">极致 (medium·CRF14)</option></select></div>
+    <div><label>头像取景</label><select id="avatarCrop"><option value="upper">上半身</option><option value="head">仅头部</option><option value="full">完整画面</option></select></div>
+  </div>
+  <div class="row">
+    <div><label>头像大小 % <b id="v-size">24</b></label><input type="range" id="avatarSizePct" min="10" max="48" value="24"/></div>
+    <div><label>头像横向 X <b id="v-ax">0.72</b></label><input type="range" id="avatarX" min="0" max="1" step="0.01" value="0.72"/></div>
+    <div><label>头像纵向 Y <b id="v-ay">0.47</b></label><input type="range" id="avatarY" min="0" max="1" step="0.01" value="0.47"/></div>
+    <div><label>头顶裁切 <b id="v-trim">0.025</b></label><input type="range" id="avatarTopTrim" min="0" max="0.45" step="0.005" value="0.025"/></div>
+  </div>
+  <div class="row3">
+    <div><label>头顶背景清理 <b id="v-clean">0.07</b></label><input type="range" id="avatarHeadClean" min="0" max="0.35" step="0.005" value="0.07"/></div>
+    <div><label>抠图强度 <b id="v-str">45</b></label><input type="range" id="chromaStrength" min="0" max="100" value="45"/></div>
+    <div><label>抠图柔和度 <b id="v-soft">35</b></label><input type="range" id="chromaSoftness" min="0" max="100" value="35"/></div>
+  </div>
+  <div class="note" id="green-hint" style="margin:6px 0">绿幕色：<span id="green-swatch" style="display:inline-block;width:14px;height:14px;background:rgb(0,177,64);border:1px solid #999;vertical-align:-2px;border-radius:3px"></span> 上传老师视频后自动识别（默认纯绿）</div>
+  <div class="note" id="adapt-hint" style="margin:6px 0">横竖屏自适应：自动检测老师人像位置，横屏/竖屏、人像偏左偏右都能完整框住上半身</div>
+  <div class="row" style="margin:6px 0;align-items:center">
+    <label style="white-space:nowrap">测试素材（横/竖屏）</label>
+    <select id="teacherPreset">
+      <option value="">当前上传的老师视频</option>
+      <option value="teacher_landscape_flat.mp4">横屏老师（人像偏右，1280×720）</option>
+      <option value="upload_teacher.mp4">竖屏老师（人像居中，544×960）</option>
+    </select>
+  </div>
+  <label class="chk" style="background:#eef6ee;padding:8px 10px;border-radius:7px;border:1px solid #cfe6d2">
+    <input type="checkbox" id="useSlideTeacher"/> <strong>课件已自带同步老师画中画 → 直接采用，不再叠加（彻底消除重影）</strong>
+  </label>
+  <label class="chk" style="background:#eef3fb;padding:8px 10px;border-radius:7px;border:1px solid #cfe0f2">
+    <input type="checkbox" id="useCleanSlide"/> <strong>分开模式演示：用「无老师画面」的干净课件 + 绿幕抠图叠加（留档）</strong>
+  </label>
+  <label class="chk"><input type="checkbox" id="chromaEnabled" checked/> 开启绿幕抠图与去绿边（despill）</label>
+  <label class="chk"><input type="checkbox" id="loudnorm" checked/> 音频响度归一化（EBU R128，目标 <input type="number" id="loudnormTarget" value="-16" style="width:64px;display:inline-block;padding:2px 5px"/> LUFS）</label>
+
+  <details style="margin-top:12px">
+    <summary>遮挡课件自带老师小窗（重影修复）</summary>
+    <label class="chk"><input type="checkbox" id="maskOn"/> 启用遮挡框（用课件底色盖住录屏自带小窗）</label>
+    <div class="row">
+      <div><label>框 X</label><input type="number" id="maskX" value="0.78" step="0.01"/></div>
+      <div><label>框 Y</label><input type="number" id="maskY" value="0.55" step="0.01"/></div>
+      <div><label>框宽</label><input type="number" id="maskW" value="0.18" step="0.01"/></div>
+      <div><label>框高</label><input type="number" id="maskH" value="0.35" step="0.01"/></div>
+    </div>
+    <label>遮挡底色（取课件空白处颜色）</label><input type="text" id="maskColor" value="#ffffff"/>
+  </details>
+  <details style="margin-top:10px">
+    <summary>测试字幕烧录（验证中文字幕样式，无需 ASR）</summary>
+    <label>字幕文字（留空则不烧录）</label><input type="text" id="subtitleText" placeholder="例如：同学们好，今天讲微课堂自动合成"/>
+  </details>
+</div>
+
+<div class="card">
+  <h2><i></i>4 · 合成预览（单帧直出）</h2>
+  <div class="actions" style="margin-top:0">
+    <label style="margin:0;flex:1">预览时间点 <b id="v-time">0.0</b> 秒　<input type="range" id="previewTime" min="0" max="10" step="0.1" value="0"/></label>
+    <button class="btn sec" id="btn-preview">刷新预览帧</button>
+  </div>
+  <div class="prev-box" id="prev-box" style="margin-top:12px"><span class="note" style="color:#93a4c0">上传两个视频后点「刷新预览帧」</span></div>
+  <div class="note" id="preview-info"></div>
+</div>
+
+<div class="card">
+  <h2><i></i>5 · 正式合成出片</h2>
+  <div class="actions" style="margin-top:0">
+    <button class="btn pri" id="btn-compose" disabled>开始合成</button>
+    <span class="note" id="compose-status" style="margin:0"></span>
+  </div>
+  <div class="bar"><span id="compose-bar"></span></div>
+  <div class="video-wrap" id="video-wrap" style="display:none">
+    <video id="result-video" controls style="width:100%;max-height:480px;background:#000;border-radius:10px"></video>
+    <div class="actions"><a class="dl" id="result-dl" href="#" download="微课成片.mp4">下载成片 MP4</a><span class="note" id="result-info" style="margin:0"></span></div>
+  </div>
+</div>
+</div>
+<script>
+const $ = s => document.querySelector(s);
+const meta = { teacher: null, slide: null };
+const detected = { keyRgb: [0, 177, 64], wallRatio: 0, pipPages: null };
+const bindRange = (id, out, digits=2) => {
+  const el = $('#' + id), lb = $('#' + out);
+  const upd = () => lb.textContent = digits === 0 ? el.value : Number(el.value).toFixed(digits);
+  el.addEventListener('input', upd); upd();
+};
+[['avatarSizePct','v-size',0],['avatarX','v-ax',2],['avatarY','v-ay',2],
+ ['avatarTopTrim','v-trim',3],['avatarHeadClean','v-clean',3],
+ ['chromaStrength','v-str',0],['chromaSoftness','v-soft',0],['previewTime','v-time',1]
+].forEach(([id, out, d]) => bindRange(id, out, d));
+
+$('#useSlideTeacher').addEventListener('change', e => {
+  if (e.target.checked) { $('#maskOn').checked = false; $('#useCleanSlide').checked = false; }
+});
+$('#useCleanSlide').addEventListener('change', e => {
+  if (e.target.checked) { $('#useSlideTeacher').checked = false; $('#maskOn').checked = false; }
+});
+$('#teacherPreset').addEventListener('change', e => {
+  const v = e.target.value;
+  // 横屏测试素材顶部是纯绿幕（无壁画），竖屏原片顶部有壁画，裁切量不同
+  const trim = v ? 0.13 : 0.1283, clean = v ? 0.0577 : 0.0577;
+  $('#avatarTopTrim').value = trim.toFixed(3); const lb = $('#v-trim'); if (lb) lb.textContent = trim.toFixed(3);
+  $('#avatarHeadClean').value = clean.toFixed(3); const lb2 = $('#v-clean'); if (lb2) lb2.textContent = clean.toFixed(3);
+  $('#useSlideTeacher').checked = false; $('#maskOn').checked = false; $('#useCleanSlide').checked = true;
+  if (meta.teacher && meta.slide) $('#btn-preview').click();
+});
+function applyPip(pip) {
+  if (!pip || pip.w <= 0) return;
+  $('#useSlideTeacher').checked = true;
+  $('#useCleanSlide').checked = false;
+  $('#maskOn').checked = false;
+  $('#maskX').value = pip.x; $('#maskY').value = pip.y;
+  $('#maskW').value = pip.w; $('#maskH').value = pip.h;
+  $('#maskColor').value = pip.color || '#ffffff';
+  const st = Math.max(0, pip.start || 0), en = 99999;
+  // 课件底部有「浅灰→深绿→白」三段装饰条，遮挡框按同三段填充，避免色差矩形或露出黑裤子
+  detected.pipPages = [
+    { x: pip.x, y: pip.y, w: pip.w, h: Math.max(0.05, 0.895 - pip.y), color: pip.color || '#f0f0f0', start: st, end: en },
+    { x: pip.x, y: 0.892, w: pip.w, h: 0.086, color: pip.barColor || '#3a5441', start: st, end: en },
+    { x: pip.x, y: 0.974, w: pip.w, h: 0.026, color: '#fdfdfd', start: st, end: en }
+  ];
+  const sum = document.querySelector('#maskOn').closest('details');
+  if (sum) sum.open = true;
+}
+// 用户手动微调遮挡框时，改用手动单框，不再套用自动分段
+['maskOn','maskX','maskY','maskW','maskH','maskColor'].forEach(id => {
+  const el = $('#' + id);
+  if (el) el.addEventListener('change', () => { detected.pipPages = null; });
+});
+function upload(kind, file) {
+  const ext = (file.name.split('.').pop() || 'mp4').toLowerCase();
+  const box = $('#meta-' + kind);
+  box.innerHTML = '上传中… ' + (file.size / 1048576).toFixed(1) + ' MB';
+  fetch('/api/upload?kind=' + kind + '&ext=' + encodeURIComponent(ext), { method: 'POST', body: file })
+    .then(r => r.json()).then(j => {
+      if (!j.ok) throw new Error(j.error);
+      meta[kind] = j.meta;
+      const m = j.meta;
+      const codecTag = /hevc|h265/i.test(m.codec)
+        ? '<span class="tag hevc">' + m.codec.toUpperCase() + ' · 本机原生解码，免转码</span>'
+        : '<span class="tag ok">' + m.codec.toUpperCase() + '</span>';
+      box.innerHTML = codecTag + m.width + '×' + m.height + ' · ' + m.duration.toFixed(1) + 's · ' +
+        (m.hasAudio ? '有音轨' : '无音轨') + ' · ' + m.fps;
+      $('#btn-compose').disabled = !(meta.teacher && meta.slide);
+      if (kind === 'slide') applyPip(j.pip);
+      if (kind === 'teacher') {
+        $('#previewTime').max = Math.max(1, m.duration - 0.1); $('#previewTime').value = 0; $('#v-time').textContent = '0.0';
+        if (j.green && j.green.keyRgb) {
+          detected.keyRgb = j.green.keyRgb;
+          const [r, g, b] = detected.keyRgb;
+          const sw = $('#green-swatch'); if (sw) sw.style.background = `rgb(${r},${g},${b})`;
+          const hint = $('#green-hint'); if (hint) hint.innerHTML = `<span class="tag ok">已自动识别绿幕色 RGB(${r},${g},${b})</span> 头顶壁画约 ${(j.green.wallRatio * 100).toFixed(0)}%`;
+          // 头顶裁切自动避开壁画：留一点余量，且不越过额头（人脸保护）
+          const trim = Math.min(0.35, Math.max(0.02, j.green.wallRatio + 0.02));
+          $('#avatarTopTrim').value = trim.toFixed(3);
+          const lb = $('#v-trim'); if (lb) lb.textContent = trim.toFixed(3);
+          // 头顶清理不要超过裁切量，避免削头
+          const clean = Math.min(0.08, Math.max(0, trim * 0.45));
+          $('#avatarHeadClean').value = clean.toFixed(3);
+          const lb2 = $('#v-clean'); if (lb2) lb2.textContent = clean.toFixed(3);
+        }
+      }
+    }).catch(e => box.innerHTML = '<span class="err">上传失败：' + e.message + '</span>');
+}
+[['slide','#drop-slide','#file-slide'],['teacher','#drop-teacher','#file-teacher']].forEach(([kind, dz, fi]) => {
+  const el = $(dz), inp = $(fi);
+  el.onclick = () => inp.click();
+  inp.onchange = () => inp.files[0] && upload(kind, inp.files[0]);
+  el.ondragover = e => { e.preventDefault(); el.classList.add('over'); };
+  el.ondragleave = () => el.classList.remove('over');
+  el.ondrop = e => { e.preventDefault(); el.classList.remove('over'); if (e.dataTransfer.files[0]) upload(kind, e.dataTransfer.files[0]); };
+});
+
+function collectOpts() {
+  const o = {
+    width: Number($('#width').value), height: Number($('#height').value),
+    quality: $('#quality').value, avatarCrop: $('#avatarCrop').value,
+    avatarSizePct: Number($('#avatarSizePct').value),
+    avatarX: Number($('#avatarX').value), avatarY: Number($('#avatarY').value),
+    avatarTopTrim: Number($('#avatarTopTrim').value),
+    avatarHeadClean: Number($('#avatarHeadClean').value),
+    chromaStrength: Number($('#chromaStrength').value),
+    chromaSoftness: Number($('#chromaSoftness').value),
+    chromaEnabled: $('#chromaEnabled').checked,
+    loudnorm: $('#loudnorm').checked, loudnormTarget: Number($('#loudnormTarget').value),
+    subtitleText: $('#subtitleText').value.trim(),
+    previewTime: Number($('#previewTime').value),
+    chromaKeyRgb: detected.keyRgb
+  };
+  o.useSlideTeacher = $('#useSlideTeacher').checked;
+  if ($('#useCleanSlide').checked) o.slideFile = 'slide_clean.mp4';
+  if ($('#teacherPreset') && $('#teacherPreset').value) o.teacherFile = $('#teacherPreset').value;
+  if (!o.useSlideTeacher && !o.slideFile && $('#maskOn').checked) {
+    o.slideMask = { x: Number($('#maskX').value), y: Number($('#maskY').value),
+      w: Number($('#maskW').value), h: Number($('#maskH').value), color: $('#maskColor').value };
+    if (detected.pipPages) o.slideMask.pages = detected.pipPages;
+  }
+  return o;
+}
+// 页面加载时恢复上次上传的素材与自动检测参数
+async function restoreState(){
+  try {
+    const s = await (await fetch('/api/state')).json();
+    for (const kind of ['teacher','slide']) {
+      if (!s[kind]) continue;
+      const m = s[kind].meta, box = $('#meta-'+kind);
+      const codecTag = /hevc|h265/i.test(m.codec)
+        ? '<span class="tag hevc">'+m.codec.toUpperCase()+' · 本机原生解码，免转码</span>'
+        : '<span class="tag ok">'+m.codec.toUpperCase()+'</span>';
+      box.innerHTML = codecTag + m.width+'×'+m.height+' · '+m.duration.toFixed(1)+'s · '+(m.hasAudio?'有音轨':'无音轨')+' · '+m.fps;
+      meta[kind] = m;
+      if (kind === 'slide' && s.slide && s.slide.pip) applyPip(s.slide.pip);
+      if (kind === 'teacher') {
+        $('#previewTime').max = Math.max(1, m.duration - 0.1);
+        const g = s.teacher.green;
+        if (g && g.keyRgb) {
+          detected.keyRgb = g.keyRgb;
+          const [r,gg,b] = g.keyRgb;
+          const sw = $('#green-swatch'); if (sw) sw.style.background = `rgb(${r},${gg},${b})`;
+          const hint = $('#green-hint'); if (hint) hint.innerHTML = `<span class="tag ok">已自动识别绿幕色 RGB(${r},${gg},${b})</span> 头顶壁画约 ${(g.wallRatio*100).toFixed(0)}%`;
+          const trim = Math.min(0.35, Math.max(0.02, g.wallRatio + 0.02));
+          $('#avatarTopTrim').value = trim.toFixed(3); const lb=$('#v-trim'); if(lb) lb.textContent=trim.toFixed(3);
+          const clean = Math.min(0.08, Math.max(0, trim*0.45));
+          $('#avatarHeadClean').value = clean.toFixed(3); const lb2=$('#v-clean'); if(lb2) lb2.textContent=clean.toFixed(3);
+        }
+      }
+    }
+    $('#btn-compose').disabled = !(meta.teacher && meta.slide);
+    if (meta.teacher && meta.slide) $('#btn-preview').click();
+  } catch(e){}
+}
+restoreState();
+
+$('#btn-preview').onclick = async () => {
+  const box = $('#prev-box');
+  box.innerHTML = '<span class="note" style="color:#93a4c0">正在用合成滤镜链出帧…</span>';
+  $('#preview-info').textContent = '';
+  try {
+    const j = await (await fetch('/api/preview', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(collectOpts()) })).json();
+    if (!j.ok) throw new Error(j.error);
+    box.innerHTML = '<img src="' + j.url + '?t=' + Date.now() + '"/>';
+    $('#preview-info').textContent = '输出 ' + j.info.W + '×' + j.info.H + ' · 课件拉伸倍率 ' + j.info.rate.toFixed(4) + ' · 头像位置 (' + j.info.ox + ',' + j.info.oy + ')';
+  } catch (e) { box.innerHTML = '<span class="err">预览失败：' + e.message + '</span>'; }
+};
+$('#btn-compose').onclick = async () => {
+  const btn = $('#btn-compose'), st = $('#compose-status'), bar = $('#compose-bar');
+  btn.disabled = true; st.className = 'note'; st.textContent = '提交合成任务…'; bar.style.width = '0%';
+  try {
+    const j = await (await fetch('/api/compose', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(collectOpts()) })).json();
+    if (!j.ok) throw new Error(j.error);
+    const poll = async () => {
+      const s = await (await fetch('/api/job/' + j.jobId)).json();
+      bar.style.width = s.progress + '%';
+      st.textContent = s.stage + ' ' + s.progress + '%';
+      if (s.status === 'done') {
+        btn.disabled = false;
+        st.className = 'note ok'; st.textContent = '合成完成 ✓';
+        $('#video-wrap').style.display = 'block';
+        $('#result-video').src = s.resultUrl + '?t=' + Date.now();
+        $('#result-dl').href = s.resultUrl;
+        const r = s.result;
+        $('#result-info').textContent = r.codec.toUpperCase() + ' ' + r.width + '×' + r.height + ' · ' + r.duration.toFixed(1) + 's · ' +
+          (r.hasAudio ? r.audioCodec.toUpperCase() + ' 音轨' : '无音轨') + ' · ' + (r.size / 1048576).toFixed(1) + ' MB';
+      } else if (s.status === 'error') {
+        btn.disabled = false; st.className = 'note err'; st.textContent = '合成失败：' + s.error;
+      } else setTimeout(poll, 600);
+    };
+    poll();
+  } catch (e) { btn.disabled = false; st.className = 'note err'; st.textContent = '失败：' + e.message; }
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 微课工坊：云端合成 / 在线升级 / 投屏 / 备份都走局域网 HTTP（http://电脑IP:8787）。
+     Android 9 (API 28) 起默认禁止明文流量，需显式放行，否则 WebView 会报
+     net::ERR_CLEARTEXT_NOT_PERMITTED，导致所有联网功能不可用。 -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#4f5bd5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="微课工坊" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <title>微课工坊 · 上传视频自动剪辑微课</title>
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-logo">
+          <img src="icons/icon-192.png" alt="微工坊" />
+        </div>
+        <div class="brand-text">
+          <strong>微课工坊</strong>
+          <span>MicroClass Studio</span>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="主导航">
+        <div class="nav-label">教学空间</div>
+        <button class="nav-item active" data-view="dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span>工作台</span>
+        </button>
+        <button class="nav-item" data-view="compose">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 10l5 3-5 3z"/><circle cx="17" cy="16" r="3" fill="#fff"/></svg>
+          <span>课件 + 头像同步</span>
+          <span class="nav-badge">SYNC</span>
+        </button>
+        <button class="nav-item" data-view="upload">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span>上传去停顿剪辑</span>
+        </button>
+        <button class="nav-item" data-view="courses">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>课程管理</span>
+        </button>
+        <button class="nav-item" data-view="learn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          <span>播放学习</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="storage-card">
+          <div class="storage-head">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+            <span>本地处理 · 不上传</span>
+          </div>
+          <p>视频分析、剪辑与导出全部在浏览器本地完成，不会上传到任何服务器。</p>
+          <button class="link-btn" id="btn-reset-data">重置示例数据</button>
+        </div>
+        <div class="ota-card" id="backup-card">
+          <div class="ota-head">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3.5-7.1"/><polyline points="21 3 21 9 15 9"/><path d="M12 7v5l3 2"/></svg>
+            <span>数据与备份</span>
+          </div>
+          <p id="backup-status">课程与视频存于本机，可导出备份或连接云端</p>
+          <div class="ota-actions">
+            <button class="link-btn" id="btn-backup-export">导出备份</button>
+            <button class="link-btn" id="btn-backup-import">导入备份</button>
+          </div>
+          <div class="ota-actions" style="margin-top:6px">
+            <button class="link-btn" id="btn-cloud-push">上传云端</button>
+            <button class="link-btn" id="btn-cloud-pull">下载云端</button>
+            <button class="link-btn" id="btn-cloud-config">云服务设置</button>
+          </div>
+          <input type="file" id="file-backup-import" accept=".mcbackup,.tar,application/octet-stream" class="hidden" />
+        </div>
+        <div class="ota-card" id="ota-card">
+          <div class="ota-head">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>在线升级</span>
+            <span class="ota-ver" id="ota-version">v1.5.8</span>
+          </div>
+          <p id="ota-status">已安装版本，可检查在线更新，无需重装 APP</p>
+          <div class="ota-actions">
+            <button class="link-btn" id="btn-ota-check">检查更新</button>
+            <button class="link-btn" id="btn-ota-config">升级地址</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <div class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn mobile-menu" id="btn-menu" aria-label="菜单">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div>
+            <h1 id="page-title">工作台</h1>
+            <p id="page-subtitle">录好的课，上传即自动剪掉停顿</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <span class="status-pill"><span class="dot"></span>本地处理</span>
+          <button class="btn btn-primary" id="btn-quick-upload">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 10l5 3-5 3z"/><circle cx="17" cy="16" r="3" fill="#fff"/></svg>
+            课件 + 头像同步
+          </button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- ============ DASHBOARD ============ -->
+        <section class="view active" id="view-dashboard">
+          <div class="hero">
+            <div class="hero-copy">
+              <span class="hero-kicker">课件 + 头像 · 讲解驱动自动翻页</span>
+              <h2>课件配老师头像，按讲解节奏自动翻页同步</h2>
+              <p>分别上传课件与老师视频，系统以老师讲解为时钟：讲到哪就翻到哪页，右下角头像与声音、口型严格对齐，再自动剪掉停顿导出。</p>
+              <div class="hero-actions">
+                <button class="btn btn-light" data-goto="compose">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 10l5 3-5 3z"/><circle cx="17" cy="16" r="3" fill="#fff"/></svg>
+                  开始双画面同步
+                </button>
+                <button class="btn btn-ghost-light" data-goto="courses">查看课程库</button>
+              </div>
+            </div>
+            <div class="hero-art">
+              <div class="art-screen">
+                <div class="art-bar"><span></span><span></span><span></span></div>
+                <div class="art-body">
+                  <div class="art-tag">自动去停顿 · 剪辑报告</div>
+                  <div class="art-title">已剪掉 7 段空白停顿</div>
+                  <div class="art-timeline"><i class="keep"></i><i class="cut"></i><i class="keep"></i><i class="keep"></i><i class="cut"></i><i class="keep"></i></div>
+                  <div class="art-formula">18:40 → 12:15  省时 35%</div>
+                </div>
+                <div class="art-progress"><span></span></div>
+              </div>
+              <div class="art-float art-float-1">🎥 课件 + 头像同步</div>
+              <div class="art-float art-float-2">✓ 讲解自动翻页</div>
+            </div>
+          </div>
+
+          <div class="stats-grid" id="stats-grid"></div>
+
+          <div class="dashboard-cols">
+            <div class="card">
+              <div class="card-head">
+                <div><h3>最近课程</h3><p>继续播放或下载已剪辑的微课</p></div>
+                <button class="link-btn" data-goto="courses">查看全部 →</button>
+              </div>
+              <div class="recent-list" id="recent-list"></div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <div><h3>三步出微课</h3><p>无需手动剪辑，上传即可</p></div>
+              </div>
+              <div class="steps">
+                <button class="step-item" data-goto="compose">
+                  <span class="step-num">1</span>
+                  <div><strong>分别上传课件与老师视频</strong><p>课件为主画面，老师视频提供头像与声音</p></div>
+                  <span class="step-arrow">→</span>
+                </button>
+                <button class="step-item" data-goto="compose">
+                  <span class="step-num">2</span>
+                  <div><strong>按讲解自动翻页 + 头像同步</strong><p>老师讲到哪就翻到哪页，右下角头像对齐口型</p></div>
+                  <span class="step-arrow">→</span>
+                </button>
+                <button class="step-item" data-goto="upload">
+                  <span class="step-num">3</span>
+                  <div><strong>自动去停顿并导出</strong><p>剪掉空白，下载视频文件并入库回看</p></div>
+                  <span class="step-arrow">→</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ COMPOSE: SLIDES + TEACHER AVATAR ============ -->
+        <section class="view" id="view-compose">
+          <!-- Step 1: two uploads -->
+          <div class="card" id="compose-upload-card">
+            <div class="card-head">
+              <div><h3>上传课件与老师视频</h3><p>两个文件分开上传，系统以老师讲解为时钟自动对齐翻页</p></div>
+              <span class="chip chip-soft">第 1 步 · 上传素材</span>
+            </div>
+            <div class="compose-uploads">
+              <div class="compose-slot">
+                <div class="slot-head"><span class="slot-num">1</span><div><strong>课件画面</strong><p>主画面 · 课件视频或逐页图片</p></div></div>
+                <div class="slot-drop" id="drop-slides">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+                  <h4>上传课件视频或课件页图片</h4>
+                  <p>可传 1 个课件录屏视频，或多张 PPT 页面图片（按文件名顺序）</p>
+                  <button class="btn btn-primary btn-sm" id="btn-choose-slides">选择课件</button>
+                  <input type="file" id="file-slides" accept="video/*,image/*" multiple class="hidden" />
+                </div>
+                <div class="slot-info hidden" id="slides-info"></div>
+              </div>
+              <div class="compose-slot">
+                <div class="slot-head"><span class="slot-num">2</span><div><strong>老师摄像头视频</strong><p>绿背景可自动抠图 · 只取上半身 · 讲解声音与口型</p></div></div>
+                <div class="slot-drop" id="drop-teacher">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+                  <h4>上传老师绿背景下讲解视频</h4>
+                  <p>自动抠掉绿色背景、只保留上半身人像，声音与口型作为成片音轨</p>
+                  <button class="btn btn-primary btn-sm" id="btn-choose-teacher">选择老师视频</button>
+                  <input type="file" id="file-teacher" accept="video/*" class="hidden" />
+                </div>
+                <div class="slot-info hidden" id="teacher-info"></div>
+              </div>
+            </div>
+            <div class="compose-start-bar">
+              <span class="compose-hint" id="compose-hint">两个素材都上传后才能自动对齐生成同步微课</span>
+              <button class="btn btn-primary btn-lg" id="btn-analyze-compose" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8L12 3z"/></svg>
+                分析讲解并自动翻页
+              </button>
+            </div>
+          </div>
+
+          <!-- Step 2: sync preview & settings -->
+          <div class="card hidden" id="compose-edit-card">
+            <div class="card-head">
+              <div><h3>同步预览与画中画设置</h3><p>老师讲到哪就翻到哪页，课件、声音、口型共用同一时间轴</p></div>
+              <div style="display:flex;gap:8px;align-items:center">
+                <button class="btn btn-outline btn-sm" id="btn-compose-reset">重新上传</button>
+                <span class="chip chip-success" id="compose-sync-badge">已自动同步</span>
+              </div>
+            </div>
+            <div class="compose-grid">
+              <div class="compose-preview-col">
+                <div class="compose-canvas-wrap"><canvas id="compose-preview" width="960" height="540"></canvas></div>
+                <div class="compose-preview-bar">
+                  <button class="demo-play-btn" id="btn-compose-play">▶</button>
+                  <span class="demo-time" id="compose-preview-time">00:00 / 00:00</span>
+                  <input type="range" id="compose-preview-range" min="0" max="1000" value="0" />
+                  <span class="compose-page-indicator" id="compose-page-indicator">第 1 页</span>
+                </div>
+                <div class="sync-report" id="sync-report"></div>
+              </div>
+              <div class="compose-settings-col">
+                <h4 class="sub-title">课件翻页计划（按老师讲解自动对齐）</h4>
+                <div class="page-plan" id="page-plan"></div>
+                <div class="avatar-settings">
+                  <h4 class="sub-title">老师头像 · 可拖动对齐课件</h4>
+                  <p class="avatar-drag-tip">在左侧预览画面里直接<strong>拖动头像</strong>可移动位置（靠近边缘/中线自动吸附对齐），按住头像<strong>右下角圆点拖动</strong>即可直接缩放大小</p>
+                  <div class="chroma-block">
+                    <h4 class="sub-title">绿幕抠图 · 只保留上半身</h4>
+                    <label class="toggle-row">
+                      <input type="checkbox" id="opt-chroma" checked />
+                      <span><strong>绿幕抠图</strong>：自动去除老师视频的绿色背景，只留人像</span>
+                    </label>
+                    <div class="chroma-controls" id="chroma-controls">
+                      <div class="form-row" style="margin-top:10px">
+                        <label>取景范围
+                          <select id="opt-avatar-crop">
+                            <option value="upper" selected>上半身（头+肩+胸）</option>
+                            <option value="head">头肩特写</option>
+                            <option value="full">完整画面</option>
+                          </select>
+                        </label>
+                        <label>人像衬底
+                          <select id="opt-avatar-bg">
+                            <option value="none" selected>透明（抠图直叠课件）</option>
+                            <option value="white">白色圆角卡</option>
+                            <option value="soft">浅色圆角卡</option>
+                          </select>
+                        </label>
+                      </div>
+                      <div class="form-row" style="margin-top:10px">
+                        <label>裁掉头顶上方空白
+                          <select id="opt-head-trim">
+                            <option value="auto" selected>自动识别（推荐）</option>
+                            <option value="manual">手动微调</option>
+                            <option value="off">不裁切</option>
+                          </select>
+                        </label>
+                        <label>头顶留白 <span id="head-room-val" class="range-val">4%</span>
+                          <input type="range" id="opt-head-room" min="0" max="15" value="4" />
+                        </label>
+                      </div>
+                      <div class="form-row hidden" id="opt-head-trim-manual-row" style="margin-top:10px">
+                        <label>手动裁掉 <span id="head-trim-manual-val" class="range-val">0%</span>
+                          <input type="range" id="opt-head-trim-manual" min="0" max="50" value="0" />
+                        </label>
+                      </div>
+                      <div class="form-row" style="margin-top:10px">
+                        <label class="check-inline"><input type="checkbox" id="opt-head-bg-clean" checked />
+                          <span>去掉头顶上方的墙面 / 壁画</span>
+                        </label>
+                        <label>清理高度 <span id="head-clean-val" class="range-val">8%</span>
+                          <input type="range" id="opt-head-clean" min="0" max="35" value="8" />
+                        </label>
+                      </div>
+                      <p class="head-trim-info" id="head-trim-info">正在识别头顶位置…</p>
+                      <div class="form-row" style="margin-top:10px">
+                        <label>抠图强度 <span id="chroma-strength-val" class="range-val">中</span>
+                          <input type="range" id="opt-chroma-strength" min="1" max="100" value="45" />
+                        </label>
+                        <label>边缘柔化 <span id="chroma-soft-val" class="range-val">中</span>
+                          <input type="range" id="opt-chroma-soft" min="0" max="100" value="35" />
+                        </label>
+                      </div>
+                      <div class="chroma-picker-row">
+                        <span class="chroma-swatch" id="chroma-swatch" title="当前绿幕参考色"></span>
+                        <button type="button" class="link-btn" id="btn-chroma-pick">从当前帧吸取绿幕颜色</button>
+                        <button type="button" class="link-btn" id="btn-chroma-auto">自动检测绿幕</button>
+                      </div>
+                      <p class="chroma-tip">头顶上方若是<strong>墙面、壁画、黑板等真实背景</strong>（不是绿幕），色度键抠不掉：请勾选「去掉头顶上方的墙面 / 壁画」，并用「清理高度」把头顶上方那条背景擦成透明，拖动到壁画刚好看不见为止；擦多了切到头顶就调小。裁切量不准可切「手动微调」或加大「头顶留白」。头发周围的青绿描边已由去绿溢色压掉；误抠衣服可调低「抠图强度」。</p>
+                    </div>
+                  </div>
+                  <div class="chroma-block" style="margin-top:10px">
+                    <label class="toggle-row">
+                      <input type="checkbox" id="opt-slide-mask" />
+                      <span><strong>课件里已有老师小窗</strong>：遮住课件录屏自带的摄像头小窗，只保留抠图头像</span>
+                    </label>
+                    <div class="chroma-picker-row">
+                      <button type="button" class="link-btn" id="btn-slide-mask-all">把当前框应用到所有片段</button>
+                      <button type="button" class="link-btn" id="btn-slide-mask-reset">恢复默认框</button>
+                    </div>
+                    <p class="head-trim-info" id="slide-mask-info">未开启遮挡</p>
+                    <p class="chroma-tip">开启后预览里出现虚线框，拖动它盖住课件自带的老师人像，按住右下角圆点可调大小。<strong>每个课件片段的框互相独立</strong>：翻页后会自动切到那一页的框，再拖一次就只改当前片段；若每页人像位置相同，点「把当前框应用到所有片段」一次即可。导出成片与云端合成按时间轴同样分段遮挡，不再出现两个老师。</p>
+                  </div>
+                  <div class="form-row" style="margin-top:12px">
+                    <label>头像大小（或拖右下角）
+                      <select id="opt-avatar-size"><option value="18">小</option><option value="24" selected>中</option><option value="30">大</option></select>
+                    </label>
+                    <label>头像形状
+                      <select id="opt-avatar-shape"><option value="rounded" selected>圆角</option><option value="circle">圆形</option></select>
+                    </label>
+                  </div>
+                  <div class="form-row" style="margin-top:10px">
+                    <label>对齐边距
+                      <select id="opt-avatar-margin"><option value="0">贴边</option><option value="0.028" selected>标准</option><option value="0.05">宽松</option></select>
+                    </label>
+                    <label>磁吸对齐
+                      <select id="opt-avatar-snap"><option value="on" selected>开启</option><option value="off">关闭</option></select>
+                    </label>
+                  </div>
+                  <div class="avatar-pos-label">快捷对齐位置</div>
+                  <div class="avatar-pos-grid">
+                    <button type="button" class="pos-btn" data-avatar-pos="tl" title="左上">↖</button>
+                    <button type="button" class="pos-btn" data-avatar-pos="tc" title="顶部居中">↑</button>
+                    <button type="button" class="pos-btn" data-avatar-pos="tr" title="右上">↗</button>
+                    <button type="button" class="pos-btn" data-avatar-pos="ml" title="左侧居中">←</button>
+                    <button type="button" class="pos-btn" data-avatar-pos="mc" title="正中">◎</button>
+                    <button type="button" class="pos-btn" data-avatar-pos="mr" title="右侧居中">→</button>
+                    <button type="button" class="pos-btn" data-avatar-pos="bl" title="左下">↙</button>
+                    <button type="button" class="pos-btn" data-avatar-pos="bc" title="底部居中">↓</button>
+                    <button type="button" class="pos-btn active" data-avatar-pos="br" title="右下">↘</button>
+                  </div>
+                  <label class="toggle-row" style="padding-top:12px">
+                    <input type="checkbox" id="opt-compose-trim" />
+                    <span><strong>合成后自动去停顿</strong>：默认关闭以保留完整讲解；本机合成固定保留完整时间轴，确保课件/口型/声音 100% 同步</span>
+                  </label>
+                  <div class="form-row" style="margin-top:12px">
+                    <label>画质档位
+                      <select id="opt-quality">
+                        <option value="standard" selected>标准（速度快，推荐）</option>
+                        <option value="high">高清（更清晰，稍慢）</option>
+                        <option value="ultra">极致（接近原片，最慢）</option>
+                      </select>
+                    </label>
+                  </div>
+                  <label class="toggle-row">
+                    <input type="checkbox" id="opt-loudnorm" checked />
+                    <span><strong>音频响度归一化</strong>：自动把老师讲解统一到 -16 LUFS（网络课程标准），声音忽大忽小、离麦克风远近不一都能拉平，并防止爆音</span>
+                  </label>
+                  <label class="toggle-row">
+                    <input type="checkbox" id="opt-subtitles" />
+                    <span><strong>自动字幕（云端语音识别）</strong>：识别老师讲解并烧录到画面底部，需在「云服务设置」中填写语音识别服务地址与密钥；仅走云端合成，识别失败时视频照常导出</span>
+                  </label>
+                </div>
+                <button class="btn btn-primary btn-block btn-lg" id="btn-compose-export">合成画中画微课</button>
+                <div class="export-progress hidden" id="compose-progress">
+                  <div class="progress-bar"><span id="compose-progress-fill"></span></div>
+                  <span id="compose-progress-text">准备中…</span>
+                </div>
+                <p class="export-note" style="padding:10px 0 0">安卓 APP 默认用内置 ffmpeg 本地离线合成（支持 HEVC 原片，画质无损），支持画质档位与响度归一化；开启自动字幕时自动走云端语音识别与烧录。浏览器环境默认本机合成，可在「云服务设置」中开启云端秒级合成。</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 3: composed result -->
+          <div class="card hidden" id="compose-result-card">
+            <div class="card-head">
+              <div><h3>双画面微课已合成</h3><p>课件按讲解自动翻页，头像与声音口型同步</p></div>
+              <span class="chip chip-success">✓ 合成完成</span>
+            </div>
+            <div class="result-grid">
+              <div><video id="compose-result-video" controls playsinline></video></div>
+              <div class="result-info">
+                <h4 id="compose-result-title">课件 + 老师头像微课</h4>
+                <p id="compose-result-detail"></p>
+                <div class="result-info-actions">
+                  <a class="btn btn-primary" id="btn-compose-download" download>下载合成视频</a>
+                  <button class="btn btn-outline" id="btn-compose-cast">投屏到大屏</button>
+                  <button class="btn btn-outline" id="btn-compose-to-trim">送去自动去停顿 →</button>
+                  <button class="btn btn-outline" id="btn-compose-goto-learn">去播放学习</button>
+                </div>
+                <p class="export-note" style="padding:10px 0 0">已自动加入课程库，可随时回看、记笔记或再次下载。</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ UPLOAD & AUTO TRIM ============ -->
+        <section class="view" id="view-upload">
+          <!-- Step 1: Upload -->
+          <div class="card upload-card" id="upload-card">
+            <div class="card-head">
+              <div><h3>上传录好的视频</h3><p>自动分析语音停顿，剪掉冗长静音，不上传服务器</p></div>
+              <span class="chip chip-soft">第 1 步 · 上传</span>
+            </div>
+            <div class="dropzone" id="dropzone">
+              <div class="dropzone-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              </div>
+              <h4>把视频拖到这里，或点击选择文件</h4>
+              <p>支持 MP4 / WebM / MOV / MKV 等浏览器可播放格式 · 本地解析，不上传</p>
+              <button class="btn btn-primary" id="btn-choose-video">选择视频文件</button>
+              <input type="file" id="file-video" accept="video/*" class="hidden" />
+            </div>
+          </div>
+
+          <!-- Step 2: Analysis & preview -->
+          <div class="card hidden" id="analysis-card">
+            <div class="card-head">
+              <div>
+                <h3 id="analysis-filename">视频分析</h3>
+                <p id="analysis-meta">正在检测语音与静音段…</p>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center">
+                <button class="btn btn-outline btn-sm" id="btn-change-video">换一个视频</button>
+                <span class="chip chip-success" id="analysis-badge">分析完成</span>
+              </div>
+            </div>
+
+            <div class="trim-stats" id="trim-stats"></div>
+
+            <div class="analysis-grid">
+              <div class="preview-col">
+                <div class="preview-video-wrap">
+                  <video id="source-video" controls playsinline></video>
+                </div>
+                <label class="toggle-row">
+                  <input type="checkbox" id="chk-preview-skip" />
+                  <span><strong>预览剪辑效果</strong>：播放时自动跳过将被剪掉的停顿</span>
+                </label>
+              </div>
+              <div class="control-col">
+                <h4 class="sub-title">剪辑参数</h4>
+                <div class="form-row">
+                  <label>检测灵敏度
+                    <select id="opt-sensitivity">
+                      <option value="low">低 · 只剪明显长停顿</option>
+                      <option value="medium" selected>中 · 推荐（按录音音量自适应）</option>
+                      <option value="high">高 · 连短停顿一起剪</option>
+                    </select>
+                  </label>
+                  <label>最短静音时长
+                    <select id="opt-min-silence">
+                      <option value="0.5">0.5 秒</option>
+                      <option value="0.8" selected>0.8 秒</option>
+                      <option value="1.2">1.2 秒</option>
+                      <option value="2">2 秒</option>
+                    </select>
+                  </label>
+                </div>
+                <label style="margin-top:10px">两端保留余量（避免切掉字的起音/尾音）
+                  <select id="opt-padding">
+                    <option value="0.1">0.1 秒</option>
+                    <option value="0.2" selected>0.2 秒</option>
+                    <option value="0.35">0.35 秒</option>
+                  </select>
+                </label>
+                <p class="control-tip">调整参数后自动重新分析；也可以在下方可视化时间轴里点选某段停顿，决定保留还是剪掉。</p>
+                <div class="timeline-head">
+                  <span>剪辑时间轴</span>
+                  <div class="legend"><i class="lg-keep"></i>保留画面　<i class="lg-cut"></i>将剪掉的停顿</div>
+                </div>
+                <div class="timeline" id="timeline"></div>
+                <div class="silence-list-head">检测到的停顿段（点击可切换保留/剪掉）</div>
+                <div class="silence-list" id="silence-list"></div>
+              </div>
+            </div>
+
+            <div class="export-bar">
+              <div class="export-summary" id="export-summary">精剪后时长 —</div>
+              <div style="display:flex;gap:9px;align-items:center">
+                <button class="btn btn-primary btn-lg" id="btn-export">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  开始自动剪辑并导出
+                </button>
+                <button class="btn btn-danger hidden" id="btn-export-cancel">取消</button>
+              </div>
+            </div>
+            <div class="export-progress hidden" id="export-progress">
+              <div class="progress-bar"><span id="export-progress-fill"></span></div>
+              <span id="export-progress-text">准备中…</span>
+            </div>
+            <p class="export-note" id="export-note">剪辑在浏览器本地逐段合成，所需时间约等于精剪后的视频时长，请保持页面打开。</p>
+          </div>
+
+          <!-- Step 3: Result -->
+          <div class="card hidden" id="result-card">
+            <div class="card-head">
+              <div><h3>剪辑完成</h3><p>已自动加入课程库，可直接下载精简视频</p></div>
+              <span class="chip chip-success">✓ 导出成功</span>
+            </div>
+            <div class="result-grid">
+              <div><video id="result-video" controls playsinline></video></div>
+              <div class="result-info">
+                <h4 id="result-title">剪辑后的微课</h4>
+                <p id="result-detail"></p>
+                <div class="form" style="padding:0">
+                  <label>课程标题
+                    <input type="text" id="result-course-title" />
+                  </label>
+                  <div class="form-row">
+                    <label>学科<select id="result-subject"></select></label>
+                    <label>年级<select id="result-grade"></select></label>
+                  </div>
+                </div>
+                <div class="form-actions" style="margin-top:14px;flex-wrap:wrap">
+                  <button class="btn btn-outline" id="btn-save-meta">更新课程信息</button>
+                  <a class="btn btn-primary" id="btn-download" download>下载剪辑后视频</a>
+                  <button class="btn btn-outline" id="btn-goto-learn">去播放学习 →</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ COURSES ============ -->
+        <section class="view" id="view-courses">
+          <div class="toolbar">
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.5" y2="16.5"/></svg>
+              <input type="text" id="course-search" placeholder="搜索课程标题、简介或学科…" />
+            </div>
+            <select id="filter-subject" class="select-compact"><option value="">全部学科</option></select>
+            <div class="toolbar-spacer"></div>
+            <button class="btn btn-primary" data-goto="upload">+ 上传并剪辑</button>
+          </div>
+          <div class="course-grid" id="course-grid"></div>
+        </section>
+
+        <!-- ============ LEARN ============ -->
+        <section class="view" id="view-learn">
+          <div class="learn-layout">
+            <div class="learn-sidebar card">
+              <div class="card-head compact"><div><h3>我的课程</h3></div></div>
+              <div class="learn-course-list" id="learn-course-list"></div>
+            </div>
+            <div class="learn-main">
+              <div class="card player-card" id="player-card">
+                <div class="player-header">
+                  <div>
+                    <h3 id="learn-title">选择一节课程开始学习</h3>
+                    <p id="learn-meta">支持倍速播放、进度记忆与时间戳笔记</p>
+                  </div>
+                  <div class="player-header-actions">
+                    <a class="btn btn-outline btn-sm hidden" id="btn-learn-download" download>下载视频</a>
+                    <button class="btn btn-outline btn-sm" id="btn-learn-cast">投屏到大屏</button>
+                    <button class="btn btn-outline btn-sm" id="btn-add-note-quick">+ 记笔记</button>
+                    <button class="btn btn-outline btn-sm" id="btn-edit-learn-course">编辑课程</button>
+                  </div>
+                </div>
+                <div class="player-wrap">
+                  <video id="learn-video" controls playsinline class="hidden"></video>
+                  <div class="player-empty" id="player-empty">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                    <p>从左侧选择课程，或上传录好的视频自动剪辑生成微课</p>
+                  </div>
+                  <div class="demo-player hidden" id="demo-player">
+                    <div class="demo-player-top">
+                      <span class="demo-player-subject" id="demo-player-subject">数学 · 八年级</span>
+                      <span class="demo-player-tag">示例课件模式</span>
+                    </div>
+                    <div class="demo-player-center">
+                      <h4 id="demo-player-title">课程标题</h4>
+                      <div class="demo-player-formula" id="demo-player-formula">a² + b² = c²</div>
+                      <p id="demo-player-note">示例课程以课件画面模拟播放，进度、倍速与笔记均可用</p>
+                    </div>
+                    <div class="demo-player-controls">
+                      <button class="demo-play-btn" id="btn-demo-play" title="播放/暂停">▶</button>
+                      <span class="demo-time" id="demo-player-time">00:00 / 00:00</span>
+                      <input type="range" id="demo-player-range" min="0" max="100" value="0" />
+                      <select id="demo-player-rate" class="demo-rate"><option value="1">1.0x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="2">2.0x</option></select>
+                    </div>
+                  </div>
+                </div>
+                <div class="progress-row">
+                  <div class="progress-bar"><span id="learn-progress-fill"></span></div>
+                  <span class="progress-text" id="learn-progress-text">0%</span>
+                </div>
+                <div class="chapters" id="learn-chapters"></div>
+              </div>
+
+              <div class="card tabs-card">
+                <div class="tabs">
+                  <button class="tab active" data-tab="notes">课堂笔记 <span id="notes-count">0</span></button>
+                  <button class="tab" data-tab="quiz">随堂测验 <span id="quiz-count">0</span></button>
+                </div>
+                <div class="tab-panel active" id="tab-notes">
+                  <form class="note-form" id="note-form">
+                    <input type="text" id="note-input" placeholder="记录当前时间点的重点内容…" />
+                    <button type="submit" class="btn btn-primary btn-sm">添加笔记</button>
+                  </form>
+                  <div class="note-list" id="note-list"></div>
+                </div>
+                <div class="tab-panel" id="tab-quiz">
+                  <div id="quiz-area"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal-mask hidden" id="modal-mask">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3 id="modal-title">编辑课程</h3>
+        <button class="icon-btn" id="btn-modal-close" aria-label="关闭">✕</button>
+      </div>
+      <form id="modal-form" class="form">
+        <label>课程标题 <span class="req">*</span><input type="text" id="edit-title" required /></label>
+        <div class="form-row">
+          <label>学科<select id="edit-subject"></select></label>
+          <label>年级<select id="edit-grade"></select></label>
+        </div>
+        <label>课程简介<textarea id="edit-desc" rows="2"></textarea></label>
+        <div class="form-row">
+          <label>封面主题色
+            <select id="edit-color">
+              <option value="indigo">靛蓝</option><option value="teal">青绿</option>
+              <option value="amber">暖橙</option><option value="rose">玫红</option><option value="violet">紫罗兰</option>
+            </select>
+          </label>
+          <label>发布状态<select id="edit-status"><option value="published">已发布</option><option value="draft">草稿</option></select></label>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" id="btn-modal-delete">删除课程</button>
+          <div class="toolbar-spacer"></div>
+          <button type="button" class="btn btn-outline" id="btn-modal-cancel">取消</button>
+          <button type="submit" class="btn btn-primary">保存修改</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 在线升级设置弹窗 -->
+  <div class="modal-mask hidden" id="ota-modal-mask">
+    <div class="modal">
+      <h3>在线升级</h3>
+      <p class="ota-modal-desc">当前版本 <strong id="ota-modal-ver">v1.5.8</strong>。配置线上升级源后，今后功能更新只需在线发布，点「检查更新」即可在 APP 内直接升级，无需重新编译安装包，本地课程与视频也不会丢失。</p>
+      <div class="form">
+        <label>升级源地址（version.json 的在线链接）
+          <input type="url" id="ota-url-input" placeholder="例如 https://xxx.workbuddy.cn/version.json" />
+        </label>
+      </div>
+      <div class="ota-modal-actions">
+        <button type="button" class="btn btn-outline" id="btn-ota-modal-close">关闭</button>
+        <button type="button" class="btn btn-primary" id="btn-ota-modal-save">保存并检查</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 云服务设置：云端秒级合成 + 跨设备同步 -->
+  <div class="modal-mask hidden" id="cloud-modal-mask">
+    <div class="modal">
+      <h3>云服务设置</h3>
+      <p class="ota-modal-desc">连接可选的本地/私有云端服务后：合成交给服务端 ffmpeg（秒级导出、服务端抠绿幕），课程与视频也能跨设备同步。服务未连接时 APP 自动回退本机处理，功能不受影响。</p>
+      <div class="form">
+        <label>服务地址
+          <input type="text" id="cloud-url-input" placeholder="例如 http://192.168.1.10:8787" />
+        </label>
+        <label>访问令牌（服务端设置 MICROCLASS_TOKEN 时填写）
+          <input type="text" id="cloud-token-input" placeholder="可留空" />
+        </label>
+        <label>同步空间名（同一名字的设备共享课程）
+          <input type="text" id="cloud-key-input" placeholder="default" />
+        </label>
+        <label class="toggle-row">
+          <input type="checkbox" id="cloud-on" />
+          <span><strong>使用云端秒级合成</strong>：失败时自动改用本机合成</span>
+        </label>
+        <div style="border-top:1px solid var(--line);margin-top:12px;padding-top:12px">
+          <p class="ota-modal-desc" style="margin:0 0 8px"><strong>自动字幕 · 语音识别（Whisper 兼容接口）</strong>：填 OpenAI / 硅基流动 / Groq / 自建 faster-whisper 等兼容地址与密钥，即可把老师讲解识别成中文字幕烧进成片。留空则使用服务端环境变量配置。</p>
+          <label>识别服务地址
+            <input type="text" id="asr-url-input" placeholder="例如 https://api.siliconflow.cn/v1/audio/transcriptions" />
+          </label>
+          <label>API 密钥
+            <input type="password" id="asr-key-input" placeholder="sk-…（仅保存在本机，不上传第三方）" />
+          </label>
+          <label>识别模型
+            <input type="text" id="asr-model-input" placeholder="whisper-1（或 FunAudioLLM/SenseVoiceSmall）" />
+          </label>
+        </div>
+      </div>
+      <div class="ota-modal-actions">
+        <button type="button" class="btn btn-outline" id="btn-cloud-test">测试连接</button>
+        <button type="button" class="btn btn-outline" id="btn-cloud-modal-close">关闭</button>
+        <button type="button" class="btn btn-primary" id="btn-cloud-modal-save">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 投屏到大屏（DLNA/UPnP） -->
+  <div class="modal-mask hidden" id="cast-modal-mask">
+    <div class="modal cast-modal">
+      <h3>投屏到大屏</h3>
+      <p class="ota-modal-desc">把合成好的微课直接推送到同一 WiFi 下的智能电视 / 投影盒子播放。需要「云服务设置」里已连接运行中的云端服务，并开启电视的 DLNA / 多屏互动 / 投屏接收功能。</p>
+      <div class="cast-device-head"><strong>附近的投屏设备</strong><button type="button" class="link-btn" id="btn-cast-refresh">刷新设备</button></div>
+      <div class="cast-device-list" id="cast-device-list"><p class="cast-empty">正在搜索设备…</p></div>
+      <div class="cast-controls">
+        <button type="button" class="btn btn-primary btn-sm" id="btn-cast-play">推送并播放</button>
+        <button type="button" class="btn btn-outline btn-sm" id="btn-cast-pause">暂停</button>
+        <button type="button" class="btn btn-outline btn-sm" id="btn-cast-stop">停止</button>
+        <label class="cast-seek">跳转到 <input type="number" id="cast-seek-sec" min="0" value="0" /> 秒</label>
+        <button type="button" class="btn btn-outline btn-sm" id="btn-cast-seek">跳转</button>
+      </div>
+      <div class="cast-progress" id="cast-progress"></div>
+      <p class="cast-status" id="cast-status">选择设备后点「推送并播放」</p>
+      <div class="ota-modal-actions">
+        <button type="button" class="btn btn-outline" id="btn-cast-system">用系统投屏 / 分享</button>
+        <button type="button" class="btn btn-primary" id="btn-cast-close">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 安卓 WebView 保存文件兜底：给出可在系统浏览器下载的局域网链接 -->
+  <div class="modal-mask hidden" id="save-modal-mask">
+    <div class="modal" style="max-width:440px">
+      <h3>文件已准备好</h3>
+      <p class="ota-modal-desc">安卓应用内无法直接弹出保存框，请点「在系统浏览器打开」或复制下面链接到手机浏览器下载。文件已在局域网临时托管，2 小时后自动清理。</p>
+      <input type="text" id="save-link-input" readonly />
+      <div class="ota-modal-actions">
+        <button type="button" class="btn btn-primary btn-sm" id="btn-save-open">在系统浏览器打开</button>
+        <button type="button" class="btn btn-outline btn-sm" id="btn-save-copy">复制链接</button>
+        <button type="button" class="btn btn-outline btn-sm" id="btn-save-close">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+  <script src="assets/boot.js"></script>
+</body>
+</html>

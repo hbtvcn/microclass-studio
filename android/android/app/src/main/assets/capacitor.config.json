@@ -1,0 +1,11 @@
+{
+	"appId": "com.microclass.studio",
+	"appName": "微课工坊",
+	"webDir": "www",
+	"server": {
+		"androidScheme": "https"
+	},
+	"android": {
+		"allowMixedContent": true
+	}
+}
