@@ -31,10 +31,10 @@
 
 | 系统 | 下载文件 | 安装方式 |
 | --- | --- | --- |
-| **安卓手机 / 平板** | `微课工坊-安卓版-1.5.8.apk` | 传到手机直接点击安装，允许「未知来源」即可；支持 Android 5.1+（建议 9+） |
-| **Windows 10/11 (64位)** | `微课工坊-Windows版-1.5.8.exe` | 单文件便携版，双击打开，无需安装；若提示「Windows 已保护你的电脑」→「更多信息」→「仍要运行」 |
-| **Linux x86_64** | `微课工坊-Linux-x64-1.5.8.deb`（Ubuntu/Debian/Deepin/UOS 双击安装）或 `微课工坊-Linux-x64-1.5.8.tar.gz`（通用解压即运行） | 见下方 Linux 说明 |
-| **Linux ARM64** | `微课工坊-Linux-arm64-1.5.8.deb` 或 `微课工坊-Linux-arm64-1.5.8.tar.gz` | 适配 ARM64 设备（如国产 CPU / 开发板 / ARM 云主机） |
+| **安卓手机 / 平板** | `microclass-studio-android-1.5.8.apk` | 传到手机直接点击安装，允许「未知来源」即可；支持 Android 5.1+（建议 9+） |
+| **Windows 10/11 (64位)** | `microclass-studio-windows-x64-1.5.8.exe` | 单文件便携版，双击打开，无需安装；若提示「Windows 已保护你的电脑」→「更多信息」→「仍要运行」 |
+| **Linux x86_64** | `microclass-studio-linux-x64-1.5.8.deb`（Ubuntu/Debian/Deepin/UOS 双击安装）或 `microclass-studio-linux-x64-1.5.8.tar.gz`（通用解压即运行） | 见下方 Linux 说明 |
+| **Linux ARM64** | `microclass-studio-linux-arm64-1.5.8.deb` 或 `microclass-studio-linux-arm64-1.5.8.tar.gz` | 适配 ARM64 设备（如国产 CPU / 开发板 / ARM 云主机） |
 
 > 未购买代码签名证书，Windows / 安卓会提示「未验证的应用」，属正常现象，软件不含联网上传行为：素材与成片默认只在本机处理。
 
@@ -42,14 +42,14 @@
 
 - **deb 安装（推荐 Ubuntu / Debian / Deepin / UOS / 统信）**
   ```bash
-  sudo dpkg -i 微课工坊-Linux-x64-1.5.8.deb
+  sudo dpkg -i microclass-studio-linux-x64-1.5.8.deb
   # 若提示缺依赖：
   sudo apt --fix-broken install
   ```
   安装后在开始菜单搜「微课工坊」，或终端运行 `microclass-studio`。
 - **tar.gz 便携版（任意 Linux 发行版）**
   ```bash
-  tar -xzf 微课工坊-Linux-x64-1.5.8.tar.gz
+  tar -xzf microclass-studio-linux-x64-1.5.8.tar.gz
   cd 微课工坊-Linux-x64-1.5.8
   ./启动微课工坊.sh
   ```

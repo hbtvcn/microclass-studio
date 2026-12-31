@@ -53,20 +53,25 @@ try {
   console.log(`已创建 Release ${tag}`);
 }
 
-// 2. 选择当前版本安装包
+// 2. 选择当前版本安装包（Release 附件统一用 ASCII 文件名，避免中文在部分环境下载乱码）
+const asciiName = (f) => f
+  .replace('微课工坊-安卓版-', 'microclass-studio-android-')
+  .replace('微课工坊-Windows版-', 'microclass-studio-windows-x64-')
+  .replace('微课工坊-Linux-x64-', 'microclass-studio-linux-x64-')
+  .replace('微课工坊-Linux-arm64-', 'microclass-studio-linux-arm64-');
 const files = fs.readdirSync(distDir)
   .filter(f => f.includes(version) && /\.(apk|exe|deb|tar\.gz)$/i.test(f))
   .sort();
 if (!files.length) { console.error(`未在 ${distDir} 找到版本 ${version} 的安装包`); process.exit(1); }
 
 const existing = await req(`${API}/repos/${owner}/${repo}/releases/${rel.id}/assets`);
-for (const name of files) {
-  const old = existing.find(a => a.name === name);
-  if (old) {
-    await req(`${API}/repos/${owner}/${repo}/releases/assets/${old.id}`, { method: 'DELETE' });
-    console.log(`  · 删除旧附件 ${name}`);
-  }
-  const fp = path.join(distDir, name);
+for (const old of existing) {
+  await req(`${API}/repos/${owner}/${repo}/releases/assets/${old.id}`, { method: 'DELETE' });
+  console.log(`  · 删除旧附件 ${old.name}`);
+}
+for (const local of files) {
+  const name = asciiName(local);
+  const fp = path.join(distDir, local);
   const size = fs.statSync(fp).size;
   console.log(`  ↑ 上传 ${name} (${(size / 1048576).toFixed(1)} MB) ...`);
   const uploadUrl = rel.upload_url.replace(/\{.*$/, '') + `?name=${encodeURIComponent(name)}`;
